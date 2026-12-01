@@ -35,7 +35,7 @@ import {
 import PasscodeKeypad from "@/components/profile/PasscodeKeypad";
 
 const INPUT =
-  "w-full h-12 rounded-xl border border-white/[0.08] bg-[#0a101c]/80 pl-11 pr-11 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 focus:border-cyan-400/50 focus:bg-[#101a2a] transition-all duration-200";
+  "w-full h-12 rounded-xl border border-white/[0.08] bg-white/[0.03] pl-11 pr-11 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 focus:border-cyan-400/50 focus:bg-white/[0.06] transition-all duration-200";
 
 const SOCIAL_BUTTON =
   "w-full h-11 rounded-xl bg-white/[0.045] border border-white/[0.09] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 hover:bg-white/[0.09] hover:border-cyan-400/30 hover:-translate-y-0.5 transition-all duration-200 active:translate-y-0";
@@ -223,7 +223,7 @@ export default function Login() {
 
         {/* Login tabs */}
         {hasPasscode && (
-          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#090e18] border border-white/[0.07]">
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.03] border border-white/[0.07]">
 
             <button
               type="button"
@@ -257,7 +257,7 @@ export default function Login() {
         {/* Passcode login */}
         {hasPasscode && loginTab === "passcode" ? (
 
-          <div className="rounded-xl bg-[#090e18]/70 border border-white/[0.07] p-4 space-y-4">
+          <div className="rounded-xl bg-white/[0.03] border border-white/[0.07] p-4 space-y-4">
 
             <div className="text-center space-y-2">
               <div className="mx-auto w-12 h-12 rounded-2xl bg-cyan-400/10 border border-cyan-400/20 flex items-center justify-center">
@@ -307,7 +307,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={handleGoogle}
-                className="group w-full h-12 rounded-xl bg-white text-[#151515] text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-slate-100 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 active:translate-y-0"
+                className="group w-full h-12 rounded-xl bg-slate-100 text-slate-900 text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-slate-200 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 active:translate-y-0"
               >
                 <GoogleIcon className="w-5 h-5" />
                 Continue with Google
@@ -516,14 +516,6 @@ export default function Login() {
 
           </div>
         )}
-
-        {/* Privacy assurance */}
-        <div className="rounded-xl bg-emerald-500/[0.06] border border-emerald-400/20 px-3.5 py-3 flex items-start gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-          <p className="text-xs text-slate-300 leading-relaxed">
-            <span className="font-semibold text-emerald-300">Privacy promise:</span> We don't look up or steal your private info. The only things we collect are your <strong className="text-white">Roblox username</strong> and <strong className="text-white">email</strong>.
-          </p>
-        </div>
 
         {/* Bottom decoration */}
         <div className="flex items-center justify-center gap-2 pt-1 text-[10px] text-slate-600">

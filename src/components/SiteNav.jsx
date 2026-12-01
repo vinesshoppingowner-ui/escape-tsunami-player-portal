@@ -63,7 +63,7 @@ export default function SiteNav() {
 
   return (
     <>
-    <header className={`fixed top-0 inset-x-0 z-50 backdrop-blur-xl bg-gradient-to-b from-[#0B0D13]/90 to-[#0B0D13]/60 border-b border-white/[0.08] transition-transform duration-300 ${navHidden && !open ? '-translate-y-full' : ''}`}>
+    <header className={`fixed top-0 inset-x-0 z-50 backdrop-blur-xl bg-gradient-to-b from-slate-950/90 to-slate-950/60 border-b border-white/[0.08] transition-transform duration-300 ${navHidden && !open ? '-translate-y-full' : ''}`}>
       {showEmergency && (
         <div className="bg-rose-600 text-white px-4 py-2 text-center text-sm font-medium flex items-center justify-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -110,10 +110,11 @@ export default function SiteNav() {
                 </span>
               );
             }
+            const target = !user && l.to !== '/' ? `/login?returnTo=${encodeURIComponent(l.to)}` : l.to;
             return (
               <div key={l.to} className="relative inline-flex items-center">
                 <Link
-                  to={l.to}
+                  to={target}
                   className={`relative px-3.5 py-2 text-sm font-medium transition-all duration-150 rounded-lg inline-flex items-center gap-1.5 ${
                     active ? 'text-white bg-white/[0.08]' : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
                   }`}
@@ -159,7 +160,7 @@ export default function SiteNav() {
 
       {/* Mobile slide-down menu */}
       <div
-        className={`md:hidden overflow-hidden border-t border-white/[0.06] bg-[#0B0D13]/95 backdrop-blur-xl transition-all duration-300 ease-out ${
+        className={`md:hidden overflow-hidden border-t border-white/[0.06] bg-slate-950/95 backdrop-blur-xl transition-all duration-300 ease-out ${
           open ? 'max-h-[480px] opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
@@ -178,10 +179,11 @@ export default function SiteNav() {
                 </span>
               );
             }
+            const target = !user && l.to !== '/' ? `/login?returnTo=${encodeURIComponent(l.to)}` : l.to;
             return (
               <Link
                 key={l.to}
-                to={l.to}
+                to={target}
                 onClick={() => setOpen(false)}
                 className={`flex items-center gap-3 px-3 py-3 rounded-xl text-[15px] font-medium transition-colors ${
                   active ? 'text-white bg-white/[0.08]' : 'text-slate-300 hover:bg-white/[0.04] hover:text-white'

@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
 import {
@@ -17,7 +16,7 @@ export default function AuthLayout({
   children
 }) {
   return (
-    <div className="dark min-h-screen bg-[#080b14] text-white relative isolate overflow-hidden">
+    <div className="dark min-h-screen bg-slate-950 text-white relative isolate overflow-hidden">
 
       {/* Ambient background */}
       <div className="absolute inset-0 -z-10 pointer-events-none overflow-hidden">
@@ -35,7 +34,7 @@ export default function AuthLayout({
           }}
         />
 
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#080b14]/10 to-[#080b14]/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-950/10 to-slate-950/70" />
       </div>
 
       <div className="relative grid min-h-screen lg:grid-cols-2">
@@ -114,7 +113,7 @@ export default function AuthLayout({
               {/* Card glow */}
               <div className="absolute -inset-[1px] rounded-[22px] bg-gradient-to-br from-cyan-400/20 via-blue-500/10 to-indigo-500/20 blur-sm opacity-70 pointer-events-none" />
 
-              <div className="relative bg-[#111521]/90 backdrop-blur-2xl rounded-[20px] border border-white/[0.09] shadow-2xl shadow-black/40 p-5 sm:p-7">
+              <div className="relative bg-slate-900/90 backdrop-blur-2xl rounded-[20px] border border-white/[0.09] shadow-2xl shadow-black/40 p-5 sm:p-7">
 
                 {/* Top accent */}
                 <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />

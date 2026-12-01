@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
+import { isOwner } from '@/lib/isOwner';
 import { Wrench, Clock, RefreshCw } from 'lucide-react';
 import LockdownScreen from '@/components/site/LockdownScreen';
 
@@ -21,20 +22,31 @@ export default function MaintenanceGuard({ children }) {
         if (mounted) setLoading(false);
       }
     })();
-    return () => { mounted = false; };
+
+    const unsubscribe = base44.entities.SiteSettings.subscribe((event) => {
+      if (!mounted) return;
+      if ((event.type === 'update' || event.type === 'create') && event.data) {
+        setSettings(event.data);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      unsubscribe?.();
+    };
   }, []);
 
   if (loading) return children;
 
-  const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
+  const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/mfa'];
   const isAuthRoute = typeof window !== 'undefined' && AUTH_ROUTES.some((r) => window.location.pathname.startsWith(r));
 
   const lockdown = settings?.portal_locked && settings?.appeals_frozen && settings?.emergency_alert_enabled;
-  if (lockdown && !isAuthRoute) {
+  if (lockdown && !isAuthRoute && !isOwner(user)) {
     return <LockdownScreen message={settings.emergency_alert_message} signedIn={!!user} />;
   }
 
-  if (settings?.maintenance_mode && user && !isAuthRoute) {
+  if (settings?.maintenance_mode && !isOwner(user) && !isAuthRoute) {
     return <MaintenanceScreen message={settings.maintenance_message} scheduledUntil={settings.maintenance_scheduled_until} />;
   }
 

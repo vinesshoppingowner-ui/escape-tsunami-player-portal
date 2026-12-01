@@ -24,6 +24,7 @@ import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
+import Mfa from '@/pages/Mfa';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useDesktopApp } from '@/hooks/useDesktopApp';
 import DesktopSplashScreen from '@/components/desktop/DesktopSplashScreen';
@@ -73,18 +74,18 @@ const AuthenticatedApp = () => {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/mfa" element={<Mfa />} />
         <Route path="/" element={<HomePage />} />
-        <Route path="/destination" element={<DestinationPage />} />
-        <Route path="/portal" element={<MemberPortalPage />} />
-        <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/apply/:id" element={<ApplicationFormPage />} />
-        <Route path="/applications" element={<ApplicationsDirectoryPage />} />
         <Route path="/support-reply" element={<SupportReplyPage />} />
         <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+          <Route path="/destination" element={<DestinationPage />} />
+          <Route path="/portal" element={<MemberPortalPage />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/applications" element={<ApplicationsDirectoryPage />} />
           <Route path="/my-appeals" element={<MyAppealsPage />} />
           <Route path="/manage-applications" element={<ManageApplicationsPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
-
           <Route path="/roblox-callback" element={<RobloxOAuthCallbackPage />} />
         </Route>
         <Route path="*" element={<PageNotFound />} />

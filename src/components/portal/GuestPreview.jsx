@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/AuthContext';
 export default function GuestPreview() {
   const { user } = useAuth();
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen bg-slate-950">
       {/* Blurred dashboard preview */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
         <div className="pt-28 px-5 max-w-4xl mx-auto space-y-4 blur-md opacity-40 select-none">
@@ -20,7 +20,7 @@ export default function GuestPreview() {
           <div className="h-48 rounded-2xl bg-white/[0.03] border border-white/[0.06]" />
           <div className="h-48 rounded-2xl bg-white/[0.03] border border-white/[0.06]" />
         </div>
-        <div className="absolute inset-0 bg-[#0B0D13]/40" />
+        <div className="absolute inset-0 bg-slate-950/40" />
       </div>
 
       {/* Sign in overlay */}
