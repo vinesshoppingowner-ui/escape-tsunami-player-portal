@@ -11,7 +11,7 @@ export function isStaffEmail(email) {
 export function isOwner(user) {
   if (!user) return false;
   if (user.role === 'admin' || user.role === 'staff') return true;
-  if (user.data && user.data.is_owner === true) return true;
+  if (user.is_owner === true || (user.data && user.data.is_owner === true)) return true;
   if (isStaffEmail(user.email)) return true;
   return false;
 }
