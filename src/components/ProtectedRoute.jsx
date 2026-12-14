@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import AppLoadingScreen from '@/components/AppLoadingScreen';
@@ -8,6 +8,7 @@ const DefaultFallback = () => <AppLoadingScreen />;
 
 export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthenticatedElement }) {
   const { isAuthenticated, isLoadingAuth, authChecked, authError, checkUserAuth } = useAuth();
+  const location = useLocation();
 
   useEffect(() => {
     if (!authChecked && !isLoadingAuth) {
@@ -19,15 +20,21 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
     return fallback;
   }
 
+  const returnTarget = `${location.pathname}${location.search || ''}`;
+  const loginRedirect =
+    returnTarget && returnTarget !== '/' && returnTarget !== '/login'
+      ? <Navigate to={`/login?returnTo=${encodeURIComponent(returnTarget)}`} replace />
+      : unauthenticatedElement;
+
   if (authError) {
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
     }
-    return unauthenticatedElement;
+    return loginRedirect;
   }
 
   if (!isAuthenticated) {
-    return unauthenticatedElement;
+    return loginRedirect;
   }
 
   return <Outlet />;

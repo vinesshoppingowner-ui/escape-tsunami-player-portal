@@ -68,7 +68,16 @@ export default function StaffDestinationModal({ forceOpen = false }) {
 
   const applyMatch = location.pathname.match(/^\/apply\/([^/?#]+)/);
   const applySlugOrId = applyMatch ? decodeURIComponent(applyMatch[1]) : null;
-  const shouldShow = forceOpen || Boolean(user && isOwner(user) && !roleChecked && !hasRoleChecked());
+  const isRootPath = location.pathname === '/';
+
+  useEffect(() => {
+    if (!forceOpen && !isRootPath && !roleChecked) {
+      markRoleChecked();
+      setRoleChecked(true);
+    }
+  }, [forceOpen, isRootPath, roleChecked]);
+
+  const shouldShow = forceOpen || Boolean(isRootPath && user && isOwner(user) && !roleChecked && !hasRoleChecked());
 
   useEffect(() => {
     let active = true;
