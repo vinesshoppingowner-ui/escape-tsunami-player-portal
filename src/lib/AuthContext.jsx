@@ -113,10 +113,24 @@ export const AuthProvider = ({ children }) => {
       setIsLoadingAuth(true);
       const currentUser = await base44.auth.me();
 
+      const cleanEmail = typeof currentUser?.email === 'string' ? currentUser.email.trim().toLowerCase() : '';
+      const isHardBannedEmail = cleanEmail === 'joe@escapetsunamifordevelopers.com';
+      const isAccountBanned = currentUser?.banned === true || currentUser?.data?.banned === true || isHardBannedEmail;
+
       // Track IP, last seen, and @escapetsunamifordevelopers.com staff domain flag without blocking page load
-      const isStaffDomain = typeof currentUser?.email === 'string' && currentUser.email.trim().toLowerCase().endsWith('@escapetsunamifordevelopers.com');
+      const isStaffDomain = !isAccountBanned && cleanEmail.endsWith('@escapetsunamifordevelopers.com');
       if (isStaffDomain && currentUser?.data?.is_owner !== true) {
         currentUser.data = { ...(currentUser.data || {}), is_owner: true };
+      }
+      if (isAccountBanned) {
+        currentUser.banned = true;
+        currentUser.is_owner = false;
+        currentUser.data = {
+          ...(currentUser.data || {}),
+          banned: true,
+          is_owner: false,
+          banned_reason: currentUser?.data?.banned_reason || currentUser?.banned_reason || 'Permanently banned by administrator',
+        };
       }
       (async () => {
         const updateData = {};
@@ -152,10 +166,14 @@ export const AuthProvider = ({ children }) => {
       };
       const loginMethod = urlParams.get('login_method') || storedLoginMethod || 'unknown';
 
-      if (ud.banned === true) {
-        await base44.auth.logout();
+      if (isAccountBanned) {
+        // Keep the banned user object in state so IpBanCheck locks the Chromebook/device with BanOverlay
+        // and prevents switching accounts on /login.
         clearLoginMethod();
-        window.location.href = '/login?banned=1';
+        setUser(currentUser);
+        setIsAuthenticated(true);
+        setIsLoadingAuth(false);
+        setAuthChecked(true);
         return;
       }
       if (ud.suspended === true) {

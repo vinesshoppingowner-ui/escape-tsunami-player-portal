@@ -24,47 +24,64 @@ export default function IpBanCheck({ children }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      // Check server-side IP ban (authoritative source of truth)
+      const fp = await generateFingerprint();
+      // Check persistent Chromebook/device hardware lock tokens first
+      const hasDeviceLock = hasBanToken() || (await hasBanTokenIDB()) || isFingerprintBanned(fp);
+
+      // Check server-side IP & device fingerprint ban
       let ip = null;
       let serverBanned = false;
-      let serverChecked = false;
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 4000);
         const [ipRes, bans] = await Promise.all([
-          fetch('https://api.ipify.org?format=json', { signal: ctrl.signal }).then((r) => r.json()),
-          base44.entities.IpBan.list(),
+          fetch('https://api.ipify.org?format=json', { signal: ctrl.signal }).then((r) => r.json()).catch(() => ({})),
+          base44.entities.IpBan.list().catch(() => []),
         ]);
         clearTimeout(timer);
         if (cancelled) return;
-        ip = ipRes?.ip;
-        const matchedBan = (bans || []).find((b) => b.ip_address === ip) || null;
+        ip = ipRes?.ip || null;
+        const matchedBan =
+          (bans || []).find(
+            (b) => (ip && b.ip_address === ip) || b.ip_address === fp
+          ) || null;
         serverBanned = Boolean(matchedBan);
         if (matchedBan) setIpBanInfo(matchedBan);
-        serverChecked = true;
-      } catch {
-        // Server or ipify unreachable (e.g. ad-blocker) — clear stale client tokens & allow through
-      }
+      } catch {}
 
-      if (serverBanned) {
-        const fp = await generateFingerprint();
+      if (serverBanned || hasDeviceLock) {
         setBanToken(fp);
         addBannedFingerprint(fp);
+        try {
+          localStorage.removeItem('et_saved_accounts');
+          localStorage.removeItem('et_saved_credentials');
+        } catch {}
         if (!cancelled) setStatus('banned');
         return;
       }
 
-      // Not banned in database — clear any stale false-positive client ban tokens
-      clearBanToken();
       if (!cancelled) setStatus('ok');
     })();
     return () => { cancelled = true; };
   }, []);
 
-  // Account-linked ban — block banned users even on a new IP or alternate account
+  // Account-linked ban — stamp persistent Chromebook/device hardware lock so switching accounts cannot bypass the ban
   useEffect(() => {
-    if (!isLoadingAuth && user?.data?.banned) {
+    const isUserBanned =
+      Boolean(user?.banned) ||
+      Boolean(user?.data?.banned) ||
+      (typeof user?.email === 'string' && user.email.trim().toLowerCase() === 'joe@escapetsunamifordevelopers.com');
+    if (!isLoadingAuth && isUserBanned) {
       setStatus('banned');
+      (async () => {
+        const fp = await generateFingerprint();
+        setBanToken(fp);
+        addBannedFingerprint(fp);
+        try {
+          localStorage.removeItem('et_saved_accounts');
+          localStorage.removeItem('et_saved_credentials');
+        } catch {}
+      })();
     }
   }, [user, isLoadingAuth]);
 
@@ -85,7 +102,11 @@ export default function IpBanCheck({ children }) {
     })();
   }, [user, isLoadingAuth]);
 
-  const isBanned = status === 'banned' || Boolean(user?.data?.banned);
+  const isBanned =
+    status === 'banned' ||
+    Boolean(user?.banned) ||
+    Boolean(user?.data?.banned) ||
+    (typeof user?.email === 'string' && user.email.trim().toLowerCase() === 'joe@escapetsunamifordevelopers.com');
 
   // Secondary parent-level watchdog so removing or hiding the ban overlay in DevTools immediately reloads the page
   useEffect(() => {

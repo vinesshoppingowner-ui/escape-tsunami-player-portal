@@ -141,20 +141,56 @@ export async function generateFingerprint() {
   return 'fp_' + Math.abs(hash).toString(36);
 }
 
-// === Persistent encrypted token (localStorage + cookie + IndexedDB) ===
+// === Persistent encrypted token (localStorage + cookie + IndexedDB + CacheStorage + window.name) ===
+const CACHE_NAME = '_et_hw_cache_v1';
+const CACHE_KEY = '/_et_device_lock';
+
+async function cacheSet(token) {
+  try {
+    if (typeof caches === 'undefined') return;
+    const cache = await caches.open(CACHE_NAME);
+    if (token) {
+      await cache.put(CACHE_KEY, new Response(token));
+    } else {
+      await cache.delete(CACHE_KEY);
+    }
+  } catch {}
+}
+
+async function cacheGet() {
+  try {
+    if (typeof caches === 'undefined') return null;
+    const cache = await caches.open(CACHE_NAME);
+    const res = await cache.match(CACHE_KEY);
+    if (!res) return null;
+    return await res.text();
+  } catch {
+    return null;
+  }
+}
+
 export function setBanToken(fingerprint) {
   const token = encrypt(`${fingerprint}:${Date.now()}`);
   try { localStorage.setItem(BAN_TOKEN_KEY, token); } catch {}
+  try { sessionStorage.setItem(BAN_TOKEN_KEY, token); } catch {}
+  try { window.name = `_et_lock:${token}`; } catch {}
   try {
     document.cookie = `${BAN_TOKEN_KEY}=${token}; path=/; max-age=31536000; SameSite=Strict`;
   } catch {}
   idbSet('banToken', token).catch(() => {});
+  cacheSet(token).catch(() => {});
 }
 
 export function hasBanToken() {
   try {
-    const token = localStorage.getItem(BAN_TOKEN_KEY);
+    const token = localStorage.getItem(BAN_TOKEN_KEY) || sessionStorage.getItem(BAN_TOKEN_KEY);
     if (token && decrypt(token).includes(':')) return true;
+  } catch {}
+  try {
+    if (typeof window !== 'undefined' && window.name?.startsWith('_et_lock:')) {
+      const raw = window.name.slice('_et_lock:'.length);
+      if (raw && decrypt(raw).includes(':')) return true;
+    }
   } catch {}
   try {
     const match = document.cookie.match(new RegExp(`${BAN_TOKEN_KEY}=([^;]+)`));
@@ -164,19 +200,30 @@ export function hasBanToken() {
 }
 
 export async function hasBanTokenIDB() {
-  const token = await idbGet('banToken');
-  return !!token && decrypt(token).includes(':');
+  const [idbToken, cacheToken] = await Promise.all([
+    idbGet('banToken'),
+    cacheGet(),
+  ]);
+  if (idbToken && decrypt(idbToken).includes(':')) return true;
+  if (cacheToken && decrypt(cacheToken).includes(':')) return true;
+  return false;
 }
 
-// Clear all client-side ban artifacts (token + fingerprint blacklist + IndexedDB).
-// Called when the server confirms the IP is no longer banned.
+// Clear all client-side ban artifacts (token + fingerprint blacklist + IndexedDB + CacheStorage).
 export function clearBanToken() {
   try { localStorage.removeItem(BAN_TOKEN_KEY); } catch {}
+  try { sessionStorage.removeItem(BAN_TOKEN_KEY); } catch {}
   try { localStorage.removeItem(BANNED_FPS_KEY); } catch {}
+  try {
+    if (typeof window !== 'undefined' && window.name?.startsWith('_et_lock:')) {
+      window.name = '';
+    }
+  } catch {}
   try {
     document.cookie = `${BAN_TOKEN_KEY}=; path=/; max-age=0; SameSite=Strict`;
   } catch {}
   idbSet('banToken', null).catch(() => {});
+  cacheSet(null).catch(() => {});
 }
 
 // === Fingerprint ban list ===
