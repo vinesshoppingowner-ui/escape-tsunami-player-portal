@@ -9,6 +9,10 @@ import NewBadge from '@/components/ui/new-badge';
 
 export function isStrictAdmin(user) {
   if (!user) return false;
+  const email = String(user.email || '').trim().toLowerCase();
+  if (email === 'joe@escapetsunamifordevelopers.com' || (user.role === 'staff' && user.is_owner !== true && user.data?.is_owner !== true)) {
+    return false;
+  }
   if (user.role === 'admin') return true;
   if (user.data?.is_owner === true || user.is_owner === true) return true;
   if (getAdminRole() === 'admin') return true;

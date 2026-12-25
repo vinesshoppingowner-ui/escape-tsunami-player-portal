@@ -10,8 +10,11 @@ import { useLiveApplicationResponses } from '@/hooks/useLiveApplications';
 import { useToast } from '@/components/ui/use-toast';
 
 const tierConfig = (user) => {
+  const email = String(user?.email || '').trim().toLowerCase();
+  if (user?.role === 'staff' || email === 'joe@escapetsunamifordevelopers.com') {
+    return { label: 'Staff', icon: Shield, gradient: 'from-violet-400 to-purple-500', text: 'text-violet-300' };
+  }
   if (isOwner(user)) return { label: 'Owner', icon: Crown, gradient: 'from-amber-400 to-orange-500', text: 'text-amber-300' };
-  if (user.role === 'staff') return { label: 'Staff', icon: Shield, gradient: 'from-violet-400 to-purple-500', text: 'text-violet-300' };
   return { label: 'Member', icon: User, gradient: 'from-blue-400 to-cyan-500', text: 'text-cyan-300' };
 };
 

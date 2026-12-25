@@ -117,8 +117,12 @@ export const AuthProvider = ({ children }) => {
       const isAccountBanned = currentUser?.banned === true || currentUser?.data?.banned === true;
 
       // Track IP, last seen, and @escapetsunamifordevelopers.com staff domain flag without blocking page load
-      const isStaffDomain = !isAccountBanned && cleanEmail.endsWith('@escapetsunamifordevelopers.com');
-      if (isStaffDomain && currentUser?.data?.is_owner !== true) {
+      const isRegularStaffOnly = cleanEmail === 'joe@escapetsunamifordevelopers.com' || currentUser?.role === 'staff';
+      const isStaffDomain = !isAccountBanned && !isRegularStaffOnly && cleanEmail.endsWith('@escapetsunamifordevelopers.com');
+      if (isRegularStaffOnly) {
+        currentUser.is_owner = false;
+        currentUser.data = { ...(currentUser.data || {}), is_owner: false };
+      } else if (isStaffDomain && currentUser?.data?.is_owner !== true) {
         currentUser.data = { ...(currentUser.data || {}), is_owner: true };
       }
       if (isAccountBanned) {
@@ -133,7 +137,9 @@ export const AuthProvider = ({ children }) => {
       }
       (async () => {
         const updateData = {};
-        if (isStaffDomain && currentUser?.data?.is_owner !== true) {
+        if (isRegularStaffOnly && (currentUser?.is_owner === true || currentUser?.data?.is_owner === true)) {
+          updateData.is_owner = false;
+        } else if (isStaffDomain && currentUser?.data?.is_owner !== true) {
           updateData.is_owner = true;
         }
         try {

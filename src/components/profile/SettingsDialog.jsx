@@ -660,7 +660,8 @@ function AccountDetailsSection({ user, set }) {
   const username = user?.roblox_username || user?.data?.roblox_username;
   const lastSeen = user?.last_seen || user?.data?.last_seen;
   const lastIp = user?.last_ip || user?.data?.last_ip;
-  const roleLabel = isOwner(user) ? 'Owner' : user?.role === 'staff' ? 'Staff' : user?.role === 'admin' ? 'Administrator' : 'Member';
+  const isRegularStaff = user?.role === 'staff' || String(user?.email || '').trim().toLowerCase() === 'joe@escapetsunamifordevelopers.com';
+  const roleLabel = isRegularStaff ? 'Staff' : isOwner(user) ? 'Owner' : user?.role === 'admin' ? 'Administrator' : 'Member';
   const btn = 'inline-flex items-center gap-2 h-9 px-3 rounded-md border border-white/10 text-sm text-slate-200 hover:bg-white/5 hover:border-white/20 disabled:opacity-40';
 
   const copyId = () => {
