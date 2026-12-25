@@ -49,7 +49,7 @@ export default function IpBanCheck({ children }) {
         if (matchedBan) setIpBanInfo(matchedBan);
       } catch {}
 
-      if (serverBanned || hasDeviceLock) {
+      if (serverBanned) {
         setBanToken(fp);
         addBannedFingerprint(fp);
         try {
@@ -60,6 +60,11 @@ export default function IpBanCheck({ children }) {
         return;
       }
 
+      // If no server IP/fingerprint ban matches, clear any stale local device lock from a lifted ban
+      if (hasDeviceLock) {
+        clearBanToken();
+      }
+
       if (!cancelled) setStatus('ok');
     })();
     return () => { cancelled = true; };
@@ -67,10 +72,7 @@ export default function IpBanCheck({ children }) {
 
   // Account-linked ban — stamp persistent Chromebook/device hardware lock so switching accounts cannot bypass the ban
   useEffect(() => {
-    const isUserBanned =
-      Boolean(user?.banned) ||
-      Boolean(user?.data?.banned) ||
-      (typeof user?.email === 'string' && user.email.trim().toLowerCase() === 'joe@escapetsunamifordevelopers.com');
+    const isUserBanned = Boolean(user?.banned) || Boolean(user?.data?.banned);
     if (!isLoadingAuth && isUserBanned) {
       setStatus('banned');
       (async () => {
@@ -82,6 +84,8 @@ export default function IpBanCheck({ children }) {
           localStorage.removeItem('et_saved_credentials');
         } catch {}
       })();
+    } else if (!isLoadingAuth && user && !isUserBanned) {
+      clearBanToken();
     }
   }, [user, isLoadingAuth]);
 
@@ -105,8 +109,7 @@ export default function IpBanCheck({ children }) {
   const isBanned =
     status === 'banned' ||
     Boolean(user?.banned) ||
-    Boolean(user?.data?.banned) ||
-    (typeof user?.email === 'string' && user.email.trim().toLowerCase() === 'joe@escapetsunamifordevelopers.com');
+    Boolean(user?.data?.banned);
 
   // Secondary parent-level watchdog so removing or hiding the ban overlay in DevTools immediately reloads the page
   useEffect(() => {

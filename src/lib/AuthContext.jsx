@@ -114,8 +114,7 @@ export const AuthProvider = ({ children }) => {
       const currentUser = await base44.auth.me();
 
       const cleanEmail = typeof currentUser?.email === 'string' ? currentUser.email.trim().toLowerCase() : '';
-      const isHardBannedEmail = cleanEmail === 'joe@escapetsunamifordevelopers.com';
-      const isAccountBanned = currentUser?.banned === true || currentUser?.data?.banned === true || isHardBannedEmail;
+      const isAccountBanned = currentUser?.banned === true || currentUser?.data?.banned === true;
 
       // Track IP, last seen, and @escapetsunamifordevelopers.com staff domain flag without blocking page load
       const isStaffDomain = !isAccountBanned && cleanEmail.endsWith('@escapetsunamifordevelopers.com');

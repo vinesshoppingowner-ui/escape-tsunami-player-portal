@@ -3,7 +3,7 @@
  * or a user with the is_owner flag set.
  */
 export const STAFF_EMAIL_DOMAIN = '@escapetsunamifordevelopers.com';
-const REVOKED_STAFF_EMAILS = new Set(['joe@escapetsunamifordevelopers.com']);
+const REVOKED_STAFF_EMAILS = new Set();
 
 export function isStaffEmail(email) {
   if (typeof email !== 'string') return false;
