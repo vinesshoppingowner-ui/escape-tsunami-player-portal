@@ -10,7 +10,8 @@ import { getRetakeState } from '@/lib/applicationRetake';
 import { safeParse } from '@/lib/safeParse';
 import { stripRichText } from '@/lib/richDescription';
 import { useLiveApplicationResponses, isNewSubmission } from '@/hooks/useLiveApplications';
-import { Loader2, FileText, ChevronRight, CheckCircle2, Clock, XCircle, Search, FileQuestion, CalendarClock, Eye, AlertCircle, RefreshCw, Shield, Sparkles } from 'lucide-react';
+import { useApplicationBlacklist } from '@/hooks/useApplicationBlacklist';
+import { Loader2, FileText, ChevronRight, CheckCircle2, Clock, XCircle, Search, FileQuestion, CalendarClock, Eye, AlertCircle, RefreshCw, Shield, Sparkles, Ban, Scale, ArrowLeft } from 'lucide-react';
 
 const STATUS_ICONS = {
   submitted: { icon: Clock, color: 'text-slate-400' },
@@ -28,6 +29,7 @@ const statusLabel = (s) => STATUS_LABELS[s] || (s ? s.replace(/_/g, ' ') : 'Subm
 
 export default function ApplicationsDirectoryPage() {
   const { user, isLoadingAuth } = useAuth();
+  const { blacklisted, entry: blacklistEntry, loading: loadingBlacklist } = useApplicationBlacklist(user);
   const canManage = isOwner(user) || user?.role === 'staff';
   const { totalCount: totalSubmittedCount, newTotalCount } = useLiveApplicationResponses(canManage);
   const [applications, setApplications] = useState([]);
@@ -157,12 +159,53 @@ export default function ApplicationsDirectoryPage() {
     return `Closes in ${days}d`;
   };
 
-  if (isLoadingAuth) {
+  if (isLoadingAuth || loadingBlacklist) {
     return (
       <div className="min-h-screen bg-slate-950 text-white">
         <SiteNav />
         <main className="max-w-4xl mx-auto px-5 pt-28 pb-20">
           <div className="flex items-center justify-center py-12 text-slate-400"><Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading…</div>
+        </main>
+      </div>
+    );
+  }
+
+  if (blacklisted) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white">
+        <SiteNav />
+        <main className="max-w-xl mx-auto px-5 pt-32 pb-20">
+          <div className="rounded-2xl bg-rose-500/[0.05] border border-rose-500/25 p-6 sm:p-8 text-center shadow-2xl">
+            <div className="h-14 w-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mx-auto mb-4">
+              <Ban className="h-7 w-7 text-rose-400" />
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+              Restricted from Applications
+            </h1>
+            <p className="mt-2 text-sm text-slate-400 leading-relaxed">
+              Your account is blacklisted from viewing or submitting portal applications.
+            </p>
+            {blacklistEntry?.reason && (
+              <div className="mt-4 rounded-xl bg-slate-900/80 border border-rose-500/20 px-4 py-3 text-left">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-rose-300/80">Reason</div>
+                <p className="mt-0.5 text-sm text-slate-200">{blacklistEntry.reason}</p>
+              </div>
+            )}
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+              <Link
+                to="/portal"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-sm font-medium text-white transition-colors"
+              >
+                <ArrowLeft className="h-4 w-4" /> Back to Member Portal
+              </Link>
+              <Link
+                to="/my-appeals"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-sm font-medium text-rose-200 transition-colors"
+              >
+                <Scale className="h-4 w-4" /> Appeal in My Appeals
+              </Link>
+            </div>
+          </div>
         </main>
       </div>
     );

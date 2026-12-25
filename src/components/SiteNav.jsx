@@ -10,6 +10,7 @@ import { useDesktopApp } from '@/hooks/useDesktopApp';
 import ProfileMenu from '@/components/profile/ProfileMenu';
 import { useUserPrefs } from '@/lib/userPrefs';
 import { useAutoHideNav } from '@/hooks/useAutoHideNav';
+import { useApplicationBlacklist } from '@/hooks/useApplicationBlacklist';
 import { SITE_CONFIG } from '@/site.config';
 const GAME_URL = SITE_CONFIG.links.robloxGame;
 
@@ -17,6 +18,7 @@ export default function SiteNav() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
+  const { blacklisted: isAppBlacklisted } = useApplicationBlacklist(user);
   const prefs = useUserPrefs();
   const navHidden = useAutoHideNav(prefs.auto_hide_nav);
   const isDesktopApp = useDesktopApp();
@@ -44,9 +46,9 @@ export default function SiteNav() {
     })();
   }, [location.pathname]);
 
-  const directLinks = SITE_CONFIG.nav.directLinks;
+  const directLinks = SITE_CONFIG.nav.directLinks.filter((l) => !(isAppBlacklisted && l.to === '/applications'));
   const dropdownLinks = [];
-  const mobileLinks = SITE_CONFIG.nav.mobileLinks;
+  const mobileLinks = SITE_CONFIG.nav.mobileLinks.filter((l) => !(isAppBlacklisted && l.to === '/applications'));
 
   const BANNER_COLORS = {
     cyan: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-200',

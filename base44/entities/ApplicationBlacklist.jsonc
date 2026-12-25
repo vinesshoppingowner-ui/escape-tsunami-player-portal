@@ -30,6 +30,15 @@
     "read": {
       "$or": [
         {
+          "data.identifier": "{{user.email}}"
+        },
+        {
+          "data.identifier": "{{user.data.roblox_username}}"
+        },
+        {
+          "data.roblox_username": "{{user.data.roblox_username}}"
+        },
+        {
           "user_condition": {
             "role": "admin"
           }

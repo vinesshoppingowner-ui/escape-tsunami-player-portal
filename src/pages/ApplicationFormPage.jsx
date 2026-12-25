@@ -92,9 +92,18 @@ export default function ApplicationFormPage() {
         const mine = await base44.entities.ApplicationResponse.filter({ application_id: a.id, created_by_id: user.id }, { sort: '-created_date', limit: 50 });
         setMyResponses(mine?.items || []);
 
-        const identifiers = [user.email, user.roblox_username, user.data?.roblox_username].filter(Boolean).map((v) => v.toLowerCase());
+        const rawIds = [user.email, user.roblox_username, user.data?.roblox_username].filter(Boolean);
+        const identifiers = Array.from(new Set([...rawIds.map((v) => String(v).trim()), ...rawIds.map((v) => String(v).trim().toLowerCase())]));
         if (identifiers.length) {
-          const blPage = await base44.entities.ApplicationBlacklist.filter({ identifier: { $in: identifiers } }, { limit: 1 });
+          const blPage = await base44.entities.ApplicationBlacklist.filter(
+            {
+              $or: [
+                { identifier: { $in: identifiers } },
+                { roblox_username: { $in: identifiers } },
+              ],
+            },
+            { limit: 1 }
+          );
           if (blPage?.items?.length) setBlacklisted(true);
         }
       }
